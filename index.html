@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fütüristik Türk Okeyi</title>
+    <style>
+        /* Fütüristik Sade Alt Zemin */
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Oyun Masası Alanı */
+        #game-board {
+            flex: 3;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px; /* Fütüristik grid */
+        }
+
+        /* Buz Mavisi Kristal Cam Istakalar (Glassmorphism) */
+        .rack {
+            position: absolute;
+            background: rgba(173, 216, 230, 0.15); /* Buz mavisi şeffaf */
+            border: 1px solid rgba(173, 216, 230, 0.5);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(173, 216, 230, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            display: flex;
+            padding: 10px;
+        }
+
+        /* Oyuncu Konumları */
+        #player-bottom { bottom: 20px; width: 60%; height: 80px; justify-content: flex-start; }
+        #player-top { top: 20px; width: 40%; height: 60px; transform: rotate(180deg); }
+        #player-left { left: 20px; width: 40%; height: 60px; transform: rotate(90deg); transform-origin: left top; }
+        #player-right { right: -30%; top: 30%; width: 40%; height: 60px; transform: rotate(-90deg); }
+
+        /* Koyu Kırmızı Kristal Taşlar */
+        .tile {
+            width: 40px;
+            height: 60px;
+            background: linear-gradient(135deg, #8b0000 0%, #4a0000 100%);
+            border: 1px solid #ff4d4d;
+            border-radius: 8px;
+            margin-right: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(255, 0, 0, 0.4), inset 0 0 10px rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+        }
+
+        /* Ortadaki Taşlar */
+        #center-tiles {
+            width: 120px;
+            height: 120px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #444;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            box-shadow: 0 0 20px #000;
+        }
+
+        /* Sağ Taraf - Puan Durumu ve İsimler */
+        #sidebar {
+            flex: 1;
+            background: rgba(0, 0, 0, 0.8);
+            border-left: 2px solid #333;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h2 { text-align: center; color: #add8e6; text-transform: uppercase; letter-spacing: 2px; }
+
+        .score-board { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .score-board th, .score-board td {
+            border: 1px solid #444;
+            padding: 10px;
+            text-align: center;
+        }
+        .score-board th { background: #222; color: #add8e6; }
+        
+        .log {
+            margin-top: 20px;
+            flex-grow: 1;
+            background: #111;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+            overflow-y: auto;
+            color: #aaa;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Oyun Alanı -->
+    <div id="game-board">
+        <!-- Rakip Istakaları (Ters/Kapalı duruyor) -->
+        <div class="rack" id="player-top"></div>
+        <div class="rack" id="player-left"></div>
+        <div class="rack" id="player-right"></div>
+
+        <!-- Ortadaki Taşlar (23 Taş) -->
+        <div id="center-tiles">
+            <div>
+                Ortadaki Taşlar<br>
+                <strong id="center-count" style="color: #ff4d4d; font-size: 24px;">23</strong>
+            </div>
+        </div>
+
+        <!-- Ana Oyuncu Istakası -->
+        <div class="rack" id="player-bottom">
+            <!-- JavaScript ile taşlar buraya eklenecek -->
+        </div>
+    </div>
+
+    <!-- Puanlama ve Bilgi Paneli -->
+    <div id="sidebar">
+        <h2>Skor Tablosu</h2>
+        <table class="score-board">
+            <thead>
+                <tr>
+                    <th>Oyuncu</th>
+                    <th>Puan</th>
+                    <th>Durum</th>
+                </tr>
+            </thead>
+            <tbody id="score-body">
+                <tr><td>Sen (Alt)</td><td id="score-p1">0</td><td>-</td></tr>
+                <tr><td>Oyuncu 2 (Sağ)</td><td id="score-p2">0</td><td>-</td></tr>
+                <tr><td>Oyuncu 3 (Üst)</td><td id="score-p3">0</td><td>-</td></tr>
+                <tr><td>Oyuncu 4 (Sol)</td><td id="score-p4">0</td><td>-</td></tr>
+            </tbody>
+        </table>
+
+        <div class="log" id="game-log">
+            Oyun başlatılıyor...<br>
+            Kurallar yükleniyor...<br>
+            - İlk tur bitmeden kimse açamaz.<br>
+            - En düşük 17 puan ile açılır.<br>
+        </div>
+    </div>
+
+    <script>
+        // --- OYUN MANTIĞI VE KURALLAR TASLAĞI ---
+
+        // Oyuncu Verileri
+        const players = [
+            { id: 1, name: "Sen", isDealer: false, hand: [] },
+            { id: 2, name: "Oyuncu 2", isDealer: false, hand: [] },
+            { id: 3, name: "Oyuncu 3", isDealer: false, hand: [] },
+            { id: 4, name: "Oyuncu 4", isDealer: true, hand: [] } // Dağıtan
+        ];
+
+        let centerTiles = 23; // Ortada kalan taş sayısı
+
+        function addLog(message) {
+            const logBox = document.getElementById('game-log');
+            logBox.innerHTML += message + "<br>";
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        // Taşları Dağıtma Algoritması
+        function dealTiles() {
+            addLog("Taşlar karıştırılıyor...");
+            // Kurallara göre: 3 kişiye 21, 1 kişiye 22 taş. Toplam 85 taş dağıtılır.
+            players.forEach(player => {
+                let tilesToDeal = player.isDealer ? 22 : 21;
+                for(let i=0; i<tilesToDeal; i++) {
+                    // Sembolik taş değerleri (örnek: 1'den 13'e kadar sayılar)
+                    let randomTileValue = Math.floor(Math.random() * 13) + 1;
+                    player.hand.push(randomTileValue);
+                }
+            });
+            addLog("Taşlar dağıtıldı. Ortada 23 taş kaldı.");
+            renderPlayerHand();
+        }
+
+        // Sadece Ana Oyuncunun Taşlarını Ekrana Çizme
+        function renderPlayerHand() {
+            const rack = document.getElementById('player-bottom');
+            rack.innerHTML = ''; // Temizle
+            
+            // Oyuncu 1'in taşlarını küçükten büyüğe sıralayalım (görsel kolaylık için)
+            players[0].hand.sort((a,b) => a - b);
+
+            players[0].hand.forEach(tileValue => {
+                const tileEl = document.createElement('div');
+                tileEl.className = 'tile';
+                tileEl.innerText = tileValue;
+                
+                // Tıklama ile taşı ortaya atma simülasyonu
+                tileEl.onclick = () => {
+                    tileEl.style.display = 'none';
+                    addLog(`Sen bir taş attın: ${tileValue}`);
+                    // Burada sıra diğer oyuncuya geçme mantığı kodlanacak
+                };
+                
+                rack.appendChild(tileEl);
+            });
+        }
+
+        // --- GELİŞMİŞ PUANLAMA KURALLARI (Backend'de çalışması gereken mantık) ---
+        function calculateOpeningScore(playerHand) {
+            // Seri veya çift hesaplama algoritmaları buraya yazılacak
+            // Kural: En düşük 17 sayı, 34 üstüne ekstra -25 kafa puanı
+            let calculatedScore = 18; // Örnek sayı
+            
+            if (calculatedScore >= 17) {
+                if (calculatedScore > 34) {
+                    addLog("Ekstra kafa! -25 puan verildi.");
+                    return -25;
+                }
+                return calculatedScore;
+            } else {
+                addLog("Açmak için yeterli sayı yok (Min 17).");
+                return 0;
+            }
+        }
+
+        // Penaltı Hesaplamaları
+        function applyPenalty(type) {
+            switch(type) {
+                case 'not_opened': return 51;
+                case 'wrong_tile_discard': return 51; // İşlek taş atma
+                case 'discard_okey': return 101; // Yana okey atma
+                case 'double_finish': return -101; // Çiftten düz bitme
+                case 'double_okey_finish': return -202; // Çiftten okeyle bitme
+                default: return 0;
+            }
+        }
+
+        // Oyunu Başlat
+        window.onload = () => {
+            dealTiles();
+            document.getElementById('center-count').innerText = centerTiles;
+        };
+    </script>
+</body>
+</html>
